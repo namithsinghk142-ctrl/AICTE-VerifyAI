@@ -784,6 +784,7 @@ async def upload_application_document(
     extracted_text = ""
     ocr_used = False
     ocr_status = "Not required for digital document."
+    pictures: list[bytes] = []
 
     if ext == ".pdf":
         extractor = PDFExtractor()
@@ -791,20 +792,26 @@ async def upload_application_document(
         page_count = pdf_res.page_count
         extracted_text = pdf_res.text
         ocr_status = "Native PDF text extracted via PyMuPDF."
+        pictures = pdf_res.page_images  # only filled when the PDF is a scan without text
     elif ext in {".png", ".jpg", ".jpeg", ".tiff"}:
-        settings = get_settings()
-        ocr_service = OCRService(settings.tesseract_cmd)
-        ocr_res = ocr_service.extract_from_image(file_bytes)
-        ocr_used = True
-        extracted_text = ocr_res.text
-        ocr_status = "OCR applied." if ocr_res.success else "OCR attempted."
+        pictures = [file_bytes]
+
+    if pictures:
+        ocr_service = OCRService(get_settings().tesseract_cmd)
+        ocr_results = [ocr_service.extract_text(picture) for picture in pictures]
+        ocr_used = any(result.success for result in ocr_results)
+        if ocr_used:
+            extracted_text = "\n\n".join(result.text for result in ocr_results if result.text)
+            ocr_status = "OCR applied."
+        else:
+            ocr_status = ocr_results[0].error_message or "OCR failed."
 
     doc_id = f"ev-upload-{int(datetime.now(timezone.utc).timestamp() * 1000)}"
 
     extracted_fields = {}
     if extracted_text:
         try:
-            from backend.document_processing import extract_key_fields_heuristic
+            from document_processing import extract_key_fields_heuristic
             extracted_fields = extract_key_fields_heuristic(extracted_text)
         except Exception:
             extracted_fields = {}
@@ -837,7 +844,10 @@ async def upload_application_document(
             issuer_name=issuer or "Uploaded Applicant Record",
             extracted_text=extracted_text[:50000] if extracted_text else None,
             extracted_fields=extracted_fields,
-            processing_status=DocumentProcessingStatus.COMPLETED,
+            processing_status=(
+                DocumentProcessingStatus.COMPLETED if extracted_text.strip() else DocumentProcessingStatus.NEEDS_REVIEW
+            ),
+            processing_error=None if extracted_text.strip() else ocr_status,
         )
         db.add(new_doc)
         db.commit()

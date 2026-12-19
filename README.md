@@ -181,7 +181,7 @@ AICTE-VerifyAI/
 │   │       ├── ocr_service.py         # Tesseract OCR wrapper & image preprocessing
 │   │       ├── pdf_extractor.py       # PyMuPDF native text & structural extractor
 │   │       └── synthetic_seeder.py    # 30-case synthetic benchmark seeder
-│   └── tests/                 # Automated Pytest Suite (202 tests)
+│   └── tests/                 # Automated Pytest Suite (206 tests)
 │       ├── conftest.py
 │       ├── test_analytics.py
 │       ├── test_cross_doc.py
@@ -324,7 +324,7 @@ Every data route needs a login; only `/health` and `/auth/*` are open.
 
 The repository enforces strict continuous verification across backend test suites, frontend static analysis, and production build bundling:
 
-### 1. Run Backend Automated Test Suite (202 Tests)
+### 1. Run Backend Automated Test Suite (206 Tests)
 ```bash
 python -m pytest backend/tests/ -v
 ```
