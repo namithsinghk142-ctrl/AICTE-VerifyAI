@@ -244,16 +244,16 @@ def _extract_land_area_acres(s: str) -> Optional[float]:
     """
     s_lower = s.lower().strip()
 
-    m = re.search(r"(\d+(?:\.\d+)?)", s_lower)
+    m = re.search(r"(\d[\d,]*(?:\.\d+)?)", s_lower)
     if not m:
         return None
-    value = float(m.group(1))
+    value = float(m.group(1).replace(",", ""))
 
     if re.search(r"\bhectare|\bha\b", s_lower):
         return round(value * _UNIT_HECTARE_TO_ACRE, 4)
     if re.search(r"\bacre", s_lower):
         return round(value, 4)
-    if re.search(r"\bsq\.?\s*m\b|\bsquare\s*met", s_lower):
+    if re.search(r"\bsq\.?\s*m(?:et(?:er|re)s?)?\b|\bsquare\s*met", s_lower):
         return round(value / 4046.86, 4)
     if re.search(r"\bguntha[s]?\b|\bgunta[s]?\b", s_lower):
         return round(value * 0.025, 4)

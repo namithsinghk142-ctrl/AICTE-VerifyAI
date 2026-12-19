@@ -358,7 +358,7 @@ def extract_key_fields_heuristic(text: str) -> Dict[str, Any]:
     # Match patterns like: "Land Area: 2.5 acres", "Total Land Area: 2.5 acres", "Area of Land: 2.5 Acres", "Land: 2.5 acres"
     # MUST have an explicit label preceding separator, to avoid catching general footer notes.
     m_land = re.search(
-        r'(?:total\s+)?(?:land\s+area|campus\s+area|site\s+area|area\s+of\s+land|extent\s+of\s+land|land)\s*[:=\-–]\s*(\d+(?:\.\d+)?\s*(?:acres?|hectares?|sq\.?\s*(?:m(?:eters?)?|ft|feet)|gunthas?|cents?))\b',
+        r'(?:total\s+)?(?:land\s+area|campus\s+area|site\s+area|area\s+of\s+land|extent\s+of\s+land|land)\s*[:=\-–]\s*(\d[\d,]*(?:\.\d+)?\s*(?:acres?|hectares?|sq\.?\s*(?:m(?:et(?:er|re)s?)?|ft|feet)|gunthas?|cents?))\b',
         text,
         re.IGNORECASE,
     )
@@ -377,7 +377,7 @@ def extract_key_fields_heuristic(text: str) -> Dict[str, Any]:
                     parts = re.split(r'[:=\-–]', line, maxsplit=1)
                     if len(parts) == 2:
                         val_candidate = parts[1].strip()
-                        m_val = re.search(r'(\d+(?:\.\d+)?\s*(?:acres?|hectares?|sq\.?\s*(?:m(?:eters?)?|ft|feet)|gunthas?|cents?))\b', val_candidate, re.IGNORECASE)
+                        m_val = re.search(r'(\d[\d,]*(?:\.\d+)?\s*(?:acres?|hectares?|sq\.?\s*(?:m(?:et(?:er|re)s?)?|ft|feet)|gunthas?|cents?))\b', val_candidate, re.IGNORECASE)
                         if m_val:
                             fields["landArea"] = m_val.group(1).strip()
                             fields["landAreaMention"] = line

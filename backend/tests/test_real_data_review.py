@@ -5,13 +5,17 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
+from app.routes.auth import require_reviewer
 from app.database import SessionLocal
 from app.models import PublicReferenceInstitution, Application, AuditEvent, ValidationFinding, ReviewerNote
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(app)
+def client():
+    app.dependency_overrides[require_reviewer] = lambda: None
+    with TestClient(app) as test_client:  # "with" runs startup, which seeds an empty database
+        yield test_client
+    app.dependency_overrides.clear()
 
 
 def test_real_institution_dossier_lifecycle(client: TestClient):

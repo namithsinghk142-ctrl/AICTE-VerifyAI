@@ -91,6 +91,11 @@ def get_current_reviewer(request: Request, db: Session = Depends(get_db)) -> Rev
     return reviewer
 
 
+def require_reviewer(reviewer: Reviewer = Depends(get_current_reviewer)) -> Reviewer:
+    """Guard for every data route: the caller must be signed in."""
+    return reviewer
+
+
 @router.get(
     "/config",
     response_model=AuthConfigResponse,

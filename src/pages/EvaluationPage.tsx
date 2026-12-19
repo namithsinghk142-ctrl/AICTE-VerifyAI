@@ -19,6 +19,7 @@ import { useCountUp } from '../hooks/useCountUp';
 export const EvaluationPage: React.FC = () => {
   const [data, setData] = useState<EvaluationResults | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedVerdict, setSelectedVerdict] = useState<string>('all');
@@ -30,8 +31,9 @@ export const EvaluationPage: React.FC = () => {
       setLoading(true);
       const res = await fetchEvaluationResults();
       setData(res);
-    } catch {
-      // Fallback
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Could not reach the backend.');
     } finally {
       setLoading(false);
     }
@@ -46,29 +48,32 @@ export const EvaluationPage: React.FC = () => {
       setIsRunning(true);
       const res = await runEvaluationSuite();
       setData(res);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Could not reach the backend.');
     } finally {
       setIsRunning(false);
     }
   };
 
-  const accuracyDisplay = useCountUp(data?.summary.overallAccuracy ?? 87.5, {
+  const accuracyDisplay = useCountUp(data?.summary.overallAccuracy ?? 0, {
     decimals: 1,
     duration: 1200,
     suffix: '%',
   });
 
-  const f1Display = useCountUp(data?.summary.f1Score ?? 0.826, {
+  const f1Display = useCountUp(data?.summary.f1Score ?? 0, {
     decimals: 3,
     duration: 1200,
   });
 
-  const precisionDisplay = useCountUp((data?.summary.precision ?? 0.858) * 100, {
+  const precisionDisplay = useCountUp((data?.summary.discrepancyPrecision ?? 0) * 100, {
     decimals: 1,
     duration: 1200,
     suffix: '%',
   });
 
-  const recallDisplay = useCountUp((data?.summary.recall ?? 0.813) * 100, {
+  const recallDisplay = useCountUp((data?.summary.discrepancyRecall ?? 0) * 100, {
     decimals: 1,
     duration: 1200,
     suffix: '%',
@@ -193,6 +198,12 @@ export const EvaluationPage: React.FC = () => {
           </div>
         </div>
 
+        {loadError && (
+          <div role="alert" style={{ padding: '12px 16px', background: '#FEF3C7', border: '1px solid #FCD34D', borderRadius: 8, fontSize: 13, color: '#B45309' }}>
+            No benchmark result to show: {loadError} Scores come only from a real run on the backend.
+          </div>
+        )}
+
         {/* ── Key Performance Metrics ──────────────────────────────────────────────── */}
         <div
           style={{
@@ -216,7 +227,7 @@ export const EvaluationPage: React.FC = () => {
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: '#C14E83' }} />
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#896F81', letterSpacing: '0.05em' }}>
-                Extraction Accuracy
+                Verdict Accuracy
               </span>
               <div
                 style={{
@@ -237,7 +248,8 @@ export const EvaluationPage: React.FC = () => {
               {accuracyDisplay}
             </div>
             <div style={{ fontSize: 11.5, color: '#16A34A', fontWeight: 600, marginTop: 6 }}>
-              {data?.summary.passedCases ?? 16} / {data?.summary.totalTestCases ?? 16} benchmark checks passed
+              {data ? `${data.summary.passedCases} / ${data.summary.scoredCases} scored cases correct` : 'Not run yet'}
+              {data && data.summary.notRunCases > 0 && ` · ${data.summary.notRunCases} scans not run (needs Tesseract)`}
             </div>
           </div>
 
@@ -357,7 +369,7 @@ export const EvaluationPage: React.FC = () => {
               {recallDisplay}
             </div>
             <div style={{ fontSize: 11.5, color: '#B45309', fontWeight: 600, marginTop: 6 }}>
-              {data?.summary.falseNegatives ?? 0} false negatives (0 missed violations)
+              {data?.summary.falseNegatives ?? 0} problems missed
             </div>
           </div>
         </div>
@@ -394,7 +406,7 @@ export const EvaluationPage: React.FC = () => {
                   border: '1px solid #ECD9E2',
                 }}
               >
-                N = {data?.summary.totalTestCases ?? 16}
+                N = {data?.summary.scoredCases ?? 0}
               </span>
             </div>
 
@@ -525,7 +537,7 @@ export const EvaluationPage: React.FC = () => {
             >
               <Scale size={14} style={{ color: '#C14E83', flexShrink: 0 }} />
               <span>
-                Diagonal entries represent concordant classifications. Off-diagonal cells identify realistic edge cases (such as minor trust nomenclature variance flagging MISMATCH before human review, degraded handwriting OCR requiring manual scrutiny, or empty scan placeholders) reflecting authentic AI scrutiny behaviour against AICTE APH 2024–2027 standards. Click any populated cell to drill down into the contributing test cases.
+                Numbers on the diagonal are correct answers. NO_VERDICT means the pipeline has no check for that field yet, and it counts as wrong. Click a cell to see its cases.
               </span>
             </div>
           </div>
@@ -585,8 +597,8 @@ export const EvaluationPage: React.FC = () => {
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 11, color: '#896F81' }}>
-                    <span>{sc.testCount} benchmark cases</span>
-                    <span>Avg. Confidence: {(sc.avgConfidence * 100).toFixed(0)}% · F1: {sc.f1Score}</span>
+                    <span>{sc.testCount} scored cases</span>
+                    <span>{sc.correctCount} correct{sc.notRunCount > 0 ? ` · ${sc.notRunCount} not run` : ''}</span>
                   </div>
                 </div>
               ))}
@@ -863,15 +875,12 @@ export const EvaluationPage: React.FC = () => {
                               fontWeight: 700,
                               color: '#B45309',
                             }}
-                            title={`Edge case: predicted ${predicted} but ground truth expects ${expected}`}
+                            title={`Pipeline said ${predicted}, expected ${expected}`}
                           >
                             <AlertCircle size={13} />
-                            EDGE_CASE
+                            {c.status}
                           </span>
                         )}
-                        <div style={{ fontSize: 10, color: '#896F81', marginTop: 2 }}>
-                          Conf: {Math.round(c.confidenceScore * 100)}%
-                        </div>
                       </td>
                       <td style={{ padding: '10px 14px', fontSize: 11, color: '#896F81' }}>
                         <div style={{ fontWeight: 600, color: '#55223F' }}>{c.ruleCitation}</div>

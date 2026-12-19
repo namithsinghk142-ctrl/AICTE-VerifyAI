@@ -13,11 +13,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.routes.auth import require_reviewer
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(app)
+def client():
+    app.dependency_overrides[require_reviewer] = lambda: None
+    with TestClient(app) as test_client:  # "with" runs startup, which seeds an empty database
+        yield test_client
+    app.dependency_overrides.clear()
 
 
 class TestAnalyticsDatasetModeIsolation:

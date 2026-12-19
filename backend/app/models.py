@@ -217,7 +217,7 @@ class ValidationFinding(Base):
 
 
 class AuditEvent(Base):
-    """Immutable audit trail entry for an application."""
+    """One audit trail entry. Entries of an application are hash-chained (services/audit_chain.py)."""
 
     __tablename__ = "audit_events"
 
@@ -231,6 +231,10 @@ class AuditEvent(Base):
     document_id: Mapped[str | None] = mapped_column(String(36), nullable=True, default=None)
     metadata_payload: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+    # Filled in when the entry is saved. Empty on entries written before chaining was added.
+    chain_index: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+    previous_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
+    entry_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
 
     # Relationships
     application: Mapped["Application"] = relationship(back_populates="audit_events")

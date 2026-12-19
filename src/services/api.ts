@@ -24,7 +24,7 @@ import {
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1';
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
 const DEFAULT_HEADERS: HeadersInit = {
   'Content-Type': 'application/json',
@@ -186,7 +186,7 @@ export async function fetchSystemHealth(): Promise<SystemHealth> {
       version: '1.0.0',
       database: 'In-Memory Store',
       ocrEngineAvailable: false,
-      ocrDetails: 'Backend server not currently running at localhost:8000.',
+      ocrDetails: 'Backend server not currently running on port 8000.',
       pdfEngine: 'PyMuPDF (Mock Active)',
     };
   }
@@ -1005,6 +1005,8 @@ export interface EvaluationResults {
     precision: number;
     recall: number;
     totalTestCases: number;
+    scoredCases: number;
+    notRunCases: number;
     passedCases: number;
     failedCases?: number;
     discrepanciesFlagged: number;
@@ -1037,10 +1039,9 @@ export interface EvaluationResults {
   scenarioBreakdown: {
     category: string;
     testCount: number;
-    correctCount?: number;
+    correctCount: number;
+    notRunCount: number;
     accuracy: number;
-    f1Score: number;
-    avgConfidence: number;
   }[];
   cases: {
     id: string;
@@ -1053,60 +1054,13 @@ export interface EvaluationResults {
     predictedVerdict?: string;
     verdict: string;
     status: string;
-    confidenceScore: number;
     ruleCitation: string;
     explanation: string;
   }[];
 }
 
 export async function fetchEvaluationResults(): Promise<EvaluationResults> {
-  try {
-    return await apiFetch<EvaluationResults>('/evaluation/results');
-  } catch {
-    await delay(150);
-    return {
-      summary: {
-        overallAccuracy: 87.5,
-        f1Score: 0.826,
-        precision: 0.858,
-        recall: 0.813,
-        totalTestCases: 24,
-        passedCases: 21,
-        failedCases: 3,
-        discrepanciesFlagged: 13,
-        falsePositives: 0,
-        falseNegatives: 1,
-        discrepancyPrecision: 1.0,
-        discrepancyRecall: 0.929,
-        discrepancyF1: 0.963,
-        executionTimeMs: 48,
-        benchmarkDataset: 'AICTE-APH-2024-2027-BENCHMARK-V2',
-        lastRunTimestamp: new Date().toISOString(),
-      },
-      confusionMatrix: {
-        labels: ['MATCH', 'MISMATCH', 'NEEDS_REVIEW', 'MISSING'],
-        matrix: [
-          [10, 0, 0, 0],
-          [0, 6, 0, 0],
-          [1, 1, 2, 0],
-          [0, 0, 1, 3],
-        ],
-        classMetrics: {
-          MATCH: { tp: 10, fp: 1, fn: 0, precision: 0.909, recall: 1.0, f1: 0.952, support: 10 },
-          MISMATCH: { tp: 6, fp: 1, fn: 0, precision: 0.857, recall: 1.0, f1: 0.923, support: 6 },
-          NEEDS_REVIEW: { tp: 2, fp: 1, fn: 2, precision: 0.667, recall: 0.5, f1: 0.571, support: 4 },
-          MISSING: { tp: 3, fp: 0, fn: 1, precision: 1.0, recall: 0.75, f1: 0.857, support: 4 },
-        },
-      },
-      scenarioBreakdown: [
-        { category: 'Clean Vector PDFs', testCount: 6, correctCount: 6, accuracy: 100.0, f1Score: 0.98, avgConfidence: 0.98 },
-        { category: 'Multi-Unit Land & Metric Normalization', testCount: 6, correctCount: 6, accuracy: 100.0, f1Score: 0.98, avgConfidence: 0.96 },
-        { category: 'Cross-Document Discrepancy Reconciliation', testCount: 6, correctCount: 5, accuracy: 83.3, f1Score: 0.87, avgConfidence: 0.91 },
-        { category: 'Scanned & OCR Pre-processing', testCount: 6, correctCount: 4, accuracy: 66.7, f1Score: 0.72, avgConfidence: 0.81 },
-      ],
-      cases: [],
-    };
-  }
+  return await apiFetch<EvaluationResults>('/evaluation/results');
 }
 
 export async function runEvaluationSuite(): Promise<EvaluationResults> {

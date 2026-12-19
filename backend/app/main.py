@@ -6,7 +6,7 @@ import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -111,16 +111,17 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix="/api")  # /api/health
 
     # Mount domain routes under both /api and /api/v1 for unified client support
+    signed_in = [Depends(auth.require_reviewer)]
     for pfx in ("/api", "/api/v1"):
-        app.include_router(applications.router, prefix=pfx)
-        app.include_router(applications.submissions_router, prefix=pfx)
-        app.include_router(documents.router, prefix=pfx)
-        app.include_router(dashboard.router, prefix=pfx)
-        app.include_router(compliance.router, prefix=pfx)
-        app.include_router(audit.router, prefix=pfx)
-        app.include_router(reviewer.router, prefix=pfx)
-        app.include_router(reference_data.router, prefix=pfx)
-        app.include_router(evaluation.router, prefix=pfx)
+        app.include_router(applications.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(applications.submissions_router, prefix=pfx, dependencies=signed_in)
+        app.include_router(documents.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(dashboard.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(compliance.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(audit.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(reviewer.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(reference_data.router, prefix=pfx, dependencies=signed_in)
+        app.include_router(evaluation.router, prefix=pfx, dependencies=signed_in)
 
     # ------------------------------------------------------------------
     # Authentication routes — exposed under /api/v1/auth and /api/auth

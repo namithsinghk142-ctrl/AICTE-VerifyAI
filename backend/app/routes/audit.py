@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Application, AuditEvent
 from app.schemas import AuditEventItem, PaginatedAuditResponse
+from app.services.audit_chain import verify_chain
 
 router = APIRouter(tags=["Audit Trail"])
 
@@ -166,6 +167,16 @@ def get_application_audit_trail(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
+@router.get(
+    "/applications/{application_id}/audit-trail/verify",
+    summary="Check that an application's audit entries were not edited, deleted or reordered",
+)
+def verify_application_audit_trail(application_id: str, db: Session = Depends(get_db)) -> dict:
+    if db.get(Application, application_id) is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Application not found")
+    return verify_chain(db, application_id)
 
 
 @router.get(

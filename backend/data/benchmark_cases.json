@@ -1,0 +1,732 @@
+[
+  {
+    "id": "tc-clean-01",
+    "category": "Clean Vector PDFs",
+    "field": "institution_name",
+    "groundTruth": "Northstar Institute of Technology",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §1.2",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Institution Legal Name",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      },
+      {
+        "name": "State_Government_NOC.pdf",
+        "scanned": false,
+        "lines": [
+          "State Government No Objection Certificate",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-clean-02",
+    "category": "Clean Vector PDFs",
+    "field": "intake_capacity",
+    "groundTruth": "60",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §2.1",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Approved Intake: 60"
+        ]
+      },
+      {
+        "name": "State_Government_NOC_Karnataka.pdf",
+        "scanned": false,
+        "lines": [
+          "No Objection Certificate",
+          "Institution Name: Northstar Institute of Technology",
+          "Sanctioned Intake: 60 Seats (Single Division)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-clean-03",
+    "category": "Clean Vector PDFs",
+    "field": "academic_year",
+    "groundTruth": "2025-2026",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §1.4",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Academic Year: 2025-2026"
+        ]
+      },
+      {
+        "name": "VTU_Affiliation_Letter_2025.pdf",
+        "scanned": false,
+        "lines": [
+          "University Affiliation Letter",
+          "Institution Name: Northstar Institute of Technology",
+          "Academic Year: 2025-26"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-clean-04",
+    "category": "Clean Vector PDFs",
+    "field": "aicte_permanent_id",
+    "groundTruth": "1-3329188412",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE Approval System Identifier Norms",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "AICTE Application / Reference ID",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "AICTE Permanent ID: 1-3329188412"
+        ]
+      },
+      {
+        "name": "DTE_Clearance_Order.pdf",
+        "scanned": false,
+        "lines": [
+          "Directorate of Technical Education Clearance",
+          "Institution Name: Northstar Institute of Technology",
+          "AICTE Permanent ID: 1-3329188412"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-clean-05",
+    "category": "Clean Vector PDFs",
+    "field": "mandatory_annexure_aishe",
+    "groundTruth": "Mandatory AISHE Registration Certificate Omitted",
+    "expectedVerdict": "MISSING",
+    "ruleCitation": "AICTE APH 2024–2027 §1.3 & AISHE Mandatory Disclosure",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Enclosures: trust registration deed"
+        ]
+      },
+      {
+        "name": "Sponsoring_Trust_Registration_Deed.pdf",
+        "scanned": false,
+        "lines": [
+          "Registration Deed of the Sponsoring Trust",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-clean-06",
+    "category": "Clean Vector PDFs",
+    "field": "dsc_signature_timestamp",
+    "groundTruth": "Pending cryptographic timestamp verification",
+    "expectedVerdict": "NEEDS_REVIEW",
+    "ruleCitation": "AICTE APH 2024–2027 §1.5 (Electronic Submission Verification)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      },
+      {
+        "name": "Governing_Body_Resolution_Extract.pdf",
+        "scanned": false,
+        "lines": [
+          "Governing Body Resolution",
+          "Institution Name: Northstar Institute of Technology",
+          "PKCS#7 signature valid but CRL timestamp check in progress"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-01",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_area",
+    "groundTruth": "6.1776 Acres",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17 & Annexure 1 (Land Conversion)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Campus Land Area",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 6.1776 Acres"
+        ]
+      },
+      {
+        "name": "Land_Conveyance_Deed_Hectares.pdf",
+        "scanned": false,
+        "lines": [
+          "Land Conveyance Deed",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 2.5 Hectares"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-02",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_area",
+    "groundTruth": "5.00 Acres",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Campus Land Area",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 5.00 Acres"
+        ]
+      },
+      {
+        "name": "Survey_Revenue_Sketch_Gunthas.pdf",
+        "scanned": false,
+        "lines": [
+          "Survey and Revenue Sketch",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 200 Gunthas"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-03",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_area",
+    "groundTruth": "2.471 Acres",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 Annexure 1",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Campus Land Area",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 2.471 Acres"
+        ]
+      },
+      {
+        "name": "Municipal_Plot_Record_SqM.pdf",
+        "scanned": false,
+        "lines": [
+          "Municipal Plot Record",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 10,000 sq. metres"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-04",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_area",
+    "groundTruth": "2.50 Acres",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 Annexure 1",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Campus Land Area",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 2.50 Acres"
+        ]
+      },
+      {
+        "name": "Revenue_Patta_Extract_Cents.pdf",
+        "scanned": false,
+        "lines": [
+          "Revenue Patta Extract",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 250 Cents"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-05",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_area",
+    "groundTruth": "7.50 Acres Required vs 5.20 Acres Submitted",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17 (Rural Campus Minimum Area Requirement)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Campus Land Area",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 7.50 Acres"
+        ]
+      },
+      {
+        "name": "Rural_Campus_Deed_Deficit.pdf",
+        "scanned": false,
+        "lines": [
+          "Registered Land Deed",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 5.20 Acres"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-unit-06",
+    "category": "Multi-Unit Land & Metric Normalization",
+    "field": "land_contiguity",
+    "groundTruth": "Contiguous piece divided by municipal bypass road",
+    "expectedVerdict": "NEEDS_REVIEW",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17 (Contiguity & Right-of-Way Permission)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Area: 5.5 Acres in one contiguous piece"
+        ]
+      },
+      {
+        "name": "Bisected_Parcel_Revenue_Map.pdf",
+        "scanned": false,
+        "lines": [
+          "Revenue Map",
+          "Institution Name: Northstar Institute of Technology",
+          "Two pieces (3.0 Acres + 2.5 Acres) separated by PWD road"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-01",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "gpu_workstation_count",
+    "groundTruth": "30 Units vs 16 Operational",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "Institutional Lab Specification & AICTE APH §6.19",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "GPU Workstations: 30 Units"
+        ]
+      },
+      {
+        "name": "EVC_Report.pdf",
+        "scanned": false,
+        "lines": [
+          "Expert Visit Committee Report",
+          "Institution Name: Northstar Institute of Technology",
+          "GPU Workstations: 16 Operational"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-02",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "institution_name",
+    "groundTruth": "Northstar Technical Institute vs Northstar Institute of Technology",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17 (Lawful Title Deed)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Institution Legal Name",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      },
+      {
+        "name": "Title_Deed_1998.pdf",
+        "scanned": false,
+        "lines": [
+          "Registered Title Deed 1998",
+          "Institution Name: Northstar Technical Institute"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-03",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "land_encumbrance_status",
+    "groundTruth": "Unencumbered Freehold vs Bank Mortgage Canara Bank",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17 (Freehold Unencumbered Title)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Encumbrance: Unencumbered Freehold"
+        ]
+      },
+      {
+        "name": "Encumbrance_Certificate.pdf",
+        "scanned": false,
+        "lines": [
+          "Form 15 Encumbrance Certificate",
+          "Institution Name: Northstar Institute of Technology",
+          "Land Encumbrance: Bank Mortgage Canara Bank"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-04",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "doctoral_discipline",
+    "groundTruth": "Mechanical Engg vs Mandated Computing Lead",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.14 and Annexure 5.2",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Proposed Head: Artificial Intelligence and Data Science"
+        ]
+      },
+      {
+        "name": "Faculty_Dossier_Lead_PhD.pdf",
+        "scanned": false,
+        "lines": [
+          "Faculty Record",
+          "Institution Name: Northstar Institute of Technology",
+          "Qualification: Ph.D. in Mechanical Engineering"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-05",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "nba_accreditation_mandatory",
+    "groundTruth": "Mandatory NBA Accreditation Tier-1 Certificate Missing",
+    "expectedVerdict": "MISSING",
+    "ruleCitation": "AICTE APH 2024–2027 Chapter II (Autonomous Expansion Prerequisite)",
+    "applicationCategory": "Introduction of New Course",
+    "checkedBy": null,
+    "requiredDocumentType": "accreditation_certificate",
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Request: intake increase beyond 300 seats"
+        ]
+      },
+      {
+        "name": "Trust_Undertaking.pdf",
+        "scanned": false,
+        "lines": [
+          "Affidavit and Undertaking",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-reconcile-06",
+    "category": "Cross-Document Discrepancy Reconciliation",
+    "field": "sponsoring_body_name",
+    "groundTruth": "Shree Ramakrishna Education Society vs Sri Ramakrishna Educational Trust",
+    "expectedVerdict": "NEEDS_REVIEW",
+    "ruleCitation": "AICTE APH 2024–2027 §1.3 (Trust/Society Verification)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Sponsoring Body: Shree Ramakrishna Education Society"
+        ]
+      },
+      {
+        "name": "Trust_Deed_Amendment_Variation.pdf",
+        "scanned": false,
+        "lines": [
+          "Trust Deed Amendment",
+          "Institution Name: Northstar Institute of Technology",
+          "Sponsoring Body: Sri Ramakrishna Educational Trust"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-01",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "fire_noc_validity_date",
+    "groundTruth": "2027-03-31",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "National Building Code 2016 Part 4 & AICTE APH §6.16",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Document Validity / Expiry Date",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Fire NOC Valid Till: 31 March 2027"
+        ]
+      },
+      {
+        "name": "Scanned_Municipal_Fire_NOC.pdf",
+        "scanned": true,
+        "lines": [
+          "Municipal Fire No Objection Certificate",
+          "Institution Name: Northstar Institute of Technology",
+          "Valid Till: 31-03-2027"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-02",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "survey_numbers",
+    "groundTruth": "34/1, 34/2, 35/B",
+    "expectedVerdict": "MATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.17",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Land Survey / Plot Number",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Survey No: 34/1, 34/2, 35/B"
+        ]
+      },
+      {
+        "name": "Old_Deed_Stamp_Wax_Seal.pdf",
+        "scanned": true,
+        "lines": [
+          "Registered Land Deed",
+          "Institution Name: Northstar Institute of Technology",
+          "Sy No: 34/1, 34/2 and 35/B"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-03",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "issuing_authority_signature",
+    "groundTruth": "Fraudulent watermark signature duplicate detected",
+    "expectedVerdict": "MISMATCH",
+    "ruleCitation": "AICTE APH 2024–2027 §6.22 (Anti-Fraud & Authenticity Verification)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      },
+      {
+        "name": "Forged_Watermark_DTE_Clearance.pdf",
+        "scanned": true,
+        "lines": [
+          "DTE Clearance",
+          "Institution Name: Northstar Institute of Technology",
+          "Issuing Authority: Directorate of Technical Education"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-04",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "municipal_noc_validity",
+    "groundTruth": "Handwritten date illegible (15/08/2024 vs 15/09/2024)",
+    "expectedVerdict": "NEEDS_REVIEW",
+    "ruleCitation": "AICTE APH 2024–2027 §6.15 (Occupancy/Completion Certificate)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": "Document Validity / Expiry Date",
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Municipal NOC Valid Till: 15/09/2024"
+        ]
+      },
+      {
+        "name": "Degraded_Municipal_NOC.pdf",
+        "scanned": true,
+        "lines": [
+          "Municipal No Objection Certificate",
+          "Institution Name: Northstar Institute of Technology",
+          "Valid Till: 15/08/2024"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-05",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "structural_stability_certificate",
+    "groundTruth": "Mandatory Structural Stability Certificate Absent",
+    "expectedVerdict": "MISSING",
+    "ruleCitation": "AICTE APH 2024–2027 §6.16 (Structural Stability Certificate from Certified Engineer)",
+    "applicationCategory": "New Institution",
+    "checkedBy": null,
+    "requiredDocumentType": "infrastructure_evidence",
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology",
+          "Request: new institution"
+        ]
+      },
+      {
+        "name": "Trust_Undertaking.pdf",
+        "scanned": false,
+        "lines": [
+          "Affidavit and Undertaking",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tc-ocr-06",
+    "category": "Scanned & OCR Pre-processing",
+    "field": "barrier_free_certificate",
+    "groundTruth": "Zero-byte / Empty blank scan container (Mandatory Annexure Missing)",
+    "expectedVerdict": "MISSING",
+    "ruleCitation": "AICTE APH 2024–2027 §6.20 (PwD & Barrier-Free Environment Compliance)",
+    "applicationCategory": "Extension of Approval",
+    "checkedBy": null,
+    "requiredDocumentType": null,
+    "documents": [
+      {
+        "name": "AICTE_Application_Form.pdf",
+        "scanned": false,
+        "lines": [
+          "AICTE Application Form",
+          "Institution Name: Northstar Institute of Technology"
+        ]
+      },
+      {
+        "name": "Barrier_Free_Access_Blank_Scan.pdf",
+        "scanned": true,
+        "lines": []
+      }
+    ]
+  }
+]

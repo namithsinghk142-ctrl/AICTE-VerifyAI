@@ -36,6 +36,7 @@ from app.models import (
     PublicReferenceInstitution,
     Reviewer,
 )
+from app.routes.auth import require_reviewer
 from app.services.dataset_importer import (
     compute_batch_checksum,
     compute_record_checksum,
@@ -47,6 +48,7 @@ from app.services.dataset_importer import (
 @pytest.fixture
 def app_client():
     app = create_app()
+    app.dependency_overrides[require_reviewer] = lambda: None
     with TestClient(app) as client:
         yield client
 

@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     google_client_id: str | None = None
     google_client_secret: str | None = None
     google_redirect_uri: str | None = "http://localhost:5173"
+    # Accept unsigned "mock-google-token:..." strings. Automated tests only: anyone could log in.
+    allow_mock_google_tokens: bool = False
 
     # Administrator-controlled allowlist (comma-separated, normalized lowercase)
     # Only approved emails may establish an active authenticated session

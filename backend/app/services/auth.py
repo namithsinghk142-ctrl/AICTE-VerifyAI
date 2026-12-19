@@ -290,10 +290,11 @@ def verify_google_id_token(credential: str, expected_client_id: str | None = Non
         )
 
     settings = get_settings()
-    client_id = expected_client_id or settings.google_client_id
+    # The server's own client ID wins; the browser must not choose which audience is trusted
+    client_id = settings.google_client_id or expected_client_id
 
-    # Handle test / mock tokens in test environments
-    if credential.startswith("mock-google-token:") or credential.startswith("test-google-token:"):
+    # Unsigned test tokens, accepted only when the test suite turns them on
+    if settings.allow_mock_google_tokens and credential.startswith(("mock-google-token:", "test-google-token:")):
         parts = credential.split(":")
         mock_email = parts[1] if len(parts) > 1 else "user@example.com"
         mock_verified = parts[2].lower() == "true" if len(parts) > 2 else True

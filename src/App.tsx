@@ -34,6 +34,13 @@ function App() {
   // false = unauthenticated, show LoginScreen
   // true = authenticated, show workspace
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const [isServerSlow, setIsServerSlow] = useState(false);
+
+  // A free hosted backend sleeps when idle and needs up to a minute to wake: say so
+  useEffect(() => {
+    const timer = setTimeout(() => setIsServerSlow(true), 4000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Check active session on load
   useEffect(() => {
@@ -169,7 +176,7 @@ function App() {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#896F81', marginTop: 8 }}>
           <Loader2 size={13} style={{ animation: 'spin 1s linear infinite' }} />
-          <span>Verifying credentials…</span>
+          <span>{isServerSlow ? 'Waking up the server. This can take up to a minute…' : 'Verifying credentials…'}</span>
         </div>
         <style>{`
           @keyframes spin { to { transform: rotate(360deg); } }

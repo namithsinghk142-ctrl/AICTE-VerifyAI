@@ -21,15 +21,16 @@ Manual verification of these submissions presents severe systemic challenges:
 
 ## 🏛️ Regulatory Grounding: AICTE APH 2024–2027
 
-AICTE VerifyAI hardcodes no arbitrary heuristics. All validation rules and compliance checks directly cite the official **AICTE Approval Process Handbook (APH) 2024–2027**:
+The app cites clauses of the official **AICTE Approval Process Handbook (APH) 2024–2027** so a reviewer knows where to look. It does **not** enforce the handbook's numeric limits yet. This table separates what is automated from what the reviewer still checks:
 
-| Regulation / Clause | Scrutiny Scope | Platform Verification Engine |
+| Clause | Automated today | Left to the reviewer |
 |---|---|---|
-| **APH §6.17 & Annexure 1** | Land Norms & Ownership | Cross-checks Land Title Deed, Non-Encumbrance Certificate, and Land Conversion Order for continuous unencumbered title, correct survey/khasra numbers, and required acreage. |
-| **APH §6.14 & Cadre Norms** | Faculty Cadre Ratios | Analyzes faculty lists for statutory Professor : Associate Professor : Assistant Professor (1:2:6) ratio and Student-to-Faculty Ratio (SFR 1:15 / 1:20). |
-| **APH §6.16 & NBC Part 4** | Fire Safety & Structural Soundness | Validates municipal Fire Safety NOC validity windows, competent authority seal, and structural stability certifications. |
-| **APH §6.19 & Annexure 4** | Built-up Area & Facilities | Verifies approved building completion plans for instructional carpet area, laboratories, administrative space, and computer center mandates. |
-| **APH Chapter VII** | Statutory Penalties & Redressal | Flags severe or unresolvable discrepancies for escalation to the Regional Officer or Hearing Committee. |
+| **§6.17 & Annexure 1 (land)** | Compares land area (acres, hectares, sq. m, gunthas, cents) and survey numbers between documents | Minimum acreage, continuous land, mortgages |
+| **§6.14 (faculty)** | Checks that a faculty record was uploaded | 1:2:6 cadre ratio, student ratio, PhD subject |
+| **§6.16 (fire and structure)** | Checks dates and expiry found in the text; asks for infrastructure evidence for new institutions | Seals, signatures, stability certificate details |
+| **§6.19 & Annexure 4 (facilities)** | Checks that infrastructure evidence was uploaded | Carpet area, computer counts |
+
+The document checklists (`backend/app/services/validation/checklists.py`) and most compliance rules (`backend/app/services/compliance/rules.py`) are labelled in the code as demonstration rules, not official AICTE requirements.
 
 ---
 
@@ -45,7 +46,7 @@ AICTE VerifyAI hardcodes no arbitrary heuristics. All validation rules and compl
 - Classifies comparison outcomes into four discrete states:
   - `MATCH`: Values align within statutory tolerance thresholds.
   - `MISMATCH`: Direct contradiction identified between institutional records.
-  - `NEEDS_REVIEW`: Ambiguous formulation, partial name match, or borderline variance requiring human inspection.
+  - `NEEDS_REVIEW`: Unreadable file, or values that cannot be converted to the same unit or date format.
   - `MISSING`: Required regulatory instrument or mandatory clause absent from the dossier.
 
 ### 3. Authorized Human-in-the-Loop Review Workspace
@@ -60,8 +61,8 @@ AICTE VerifyAI hardcodes no arbitrary heuristics. All validation rules and compl
 - **Universal Dataset Toggle:** Both Overview and Analytics pages feature independent **Synthetic Data / Real Data** toggles backed dynamically by SQLite.
 
 ### 5. Dynamic Evaluation Centre
-- Built-in empirical benchmarking harness evaluating system precision against ground truth.
-- Interactive 4×4 confusion matrix supporting one-click cell filtering and detailed drill-down into contributing test case records.
+- Benchmark that runs 24 labelled cases through the real document pipeline.
+- Interactive confusion matrix supporting one-click cell filtering and detailed drill-down into contributing test case records.
 
 ### 6. Cherry Blossom Noir Design System
 - Custom high-contrast executive dark UI engineered for prolonged reviewer focus.
@@ -92,43 +93,30 @@ flowchart TD
 
 ## 📊 Evaluation Centre & Empirical Benchmark Results
 
-The Evaluation Centre provides a transparent, verifiable evaluation testbed to measure classification accuracy, recall, and edge-case resilience against labeled ground-truth files.
+The Evaluation Centre builds small PDF files for 24 labelled cases (`backend/data/benchmark_cases.json`), sends them through the same code an upload uses, and counts how often the app's answer matches the expected one. Nothing is stored in advance: changing the pipeline changes the score.
 
-> ⚠️ **Methodology Note:** These metrics reflect empirical performance across our curated **24-case benchmark suite** designed specifically to stress-test boundary conditions, OCR degradations, and nomenclature variations. They are not a claim of universal real-world accuracy across arbitrary third-party inputs.
+### Measured result (19 December 2026, PyMuPDF only, Tesseract not installed)
 
-### Curated Benchmark Categories (24 Cases)
+| Group | Correct | Scored | Not run |
+|---|---|---|---|
+| Clean PDFs | 2 | 6 | 0 |
+| Land units | 5 | 6 | 0 |
+| Differences between documents | 1 | 6 | 0 |
+| Scanned pages | 1 | 1 | 5 (need Tesseract) |
+| **Total** | **9 (47.4%)** | **19** | **5** |
 
-1. **Category 1: Clean Vector PDFs (6 cases):** Machine-readable PDFs testing standard land title deeds, built-up area schedules, and fire certificates.
-2. **Category 2: Multi-Unit Land Calculations (6 cases):** Conversion across acres, hectares, cents, and guntas to verify §6.17 continuous land thresholds.
-3. **Category 3: Cross-Document Discrepancies (6 cases):** Deliberate contradictions between Title Deeds, Encumbrance Certificates, and Town Planning Approvals.
-4. **Category 4: Scanned & OCR Pre-processing (6 cases):** Low-DPI scans, skewed stamps, degraded handwriting, and blank container pages.
+- **No false alarms:** every problem it raised was real. But it missed 8 of 11 real problems.
+- **Why it misses:** all 10 wrong answers are cases where the app has no check yet: intake, academic year, AISHE certificate, digital signature, split land, GPU count, mortgage, PhD subject, NBA certificate and trust name.
+- **First run:** 8 of 19 (42.1%). It exposed a bug reading "10,000 sq. metres", which was then fixed.
+- **Older figure:** earlier versions showed 87.5%. Those predicted answers were typed into the file by hand, so that number was not a measurement and has been removed.
+- The documents are short and synthetic. This is not a claim about real applications.
 
-### Dynamic Metric Summary
+Run it from the Evaluation Centre page, or:
 
-```text
-========================================================================================
-AICTE VERIFYAI — BENCHMARK EVALUATION SUMMARY (Curated 24-Case Testbed)
-========================================================================================
-Total Test Cases:               24
-Overall Accuracy:               87.5% (21/24 cases exactly classified)
-Macro-Averaged F1 Score:        0.826
-Discrepancy Detection Rate:     91.7% (11 of 12 true defects/anomalies detected)
-Mean Execution Latency:         42 ms (Dynamic evaluation runner)
-----------------------------------------------------------------------------------------
-Class Performance Breakdown:
-  • MATCH:         Precision: 0.909 | Recall: 1.000 | F1: 0.952 (10 true cases)
-  • MISMATCH:      Precision: 0.857 | Recall: 1.000 | F1: 0.923 (6 true cases)
-  • NEEDS_REVIEW:  Precision: 0.667 | Recall: 0.500 | F1: 0.571 (4 true cases)
-  • MISSING:       Precision: 1.000 | Recall: 0.750 | F1: 0.857 (4 true cases)
-========================================================================================
+```bash
+cd backend
+python -c "from app.services.evaluation_runner import run_benchmark_evaluation as run; print(run()['summary'])"
 ```
-
-### Documented Boundary Cases (Off-Diagonal Matrix Cells)
-
-Rather than artificially inflating benchmark scores to 100%, VerifyAI authentically surfaces edge cases to assist scrutiny officers:
-- **`tc-reconcile-06` (Expected: `NEEDS_REVIEW`, Predicted: `MISMATCH`):** Slight trust nomenclature variance (*"Shri Balaji Educational Trust"* vs *"Sri Balaji Education Trust"*). Flagged as a mismatch due to strict legal trust title safety thresholds.
-- **`tc-ocr-04` (Expected: `NEEDS_REVIEW`, Predicted: `MATCH`):** Heavy handwriting degradation on a municipal fire safety NOC. Native OCR extracted numeric registration while missing handwritten marginal reservations.
-- **`tc-ocr-06` (Expected: `MISSING`, Predicted: `NEEDS_REVIEW`):** Blank single-page PDF container uploaded as an encumbrance certificate. Pipeline flagged the valid PDF container for review rather than classifying it as missing.
 
 ---
 
@@ -193,7 +181,7 @@ AICTE-VerifyAI/
 │   │       ├── ocr_service.py         # Tesseract OCR wrapper & image preprocessing
 │   │       ├── pdf_extractor.py       # PyMuPDF native text & structural extractor
 │   │       └── synthetic_seeder.py    # 30-case synthetic benchmark seeder
-│   └── tests/                 # Automated Pytest Suite (192 passing tests)
+│   └── tests/                 # Automated Pytest Suite (202 tests)
 │       ├── conftest.py
 │       ├── test_analytics.py
 │       ├── test_cross_doc.py
@@ -299,7 +287,7 @@ cd AICTE-VerifyAI
    ```bash
    cp .env.example .env
    ```
-   *The default configuration targets `VITE_API_BASE_URL=http://localhost:8000/api/v1`.*
+   *The default `VITE_API_BASE_URL=/api/v1` uses the Vite proxy, which forwards `/api` to the backend on port 8000. If you have an older `.env` with a full `http://localhost:8000` address, change it to `/api/v1`; otherwise login fails on `http://127.0.0.1:5173`.*
 
 3. **Start the Vite development server:**
    ```bash
@@ -324,6 +312,10 @@ AICTE VerifyAI enforces role-based access control. In development and review mod
 
 > **For SIH Judges:** When you visit the public website, Adhav's demo credentials (`adhav.sri123@gmail.com` / `VerifyAI@Adhav123!`) are pre-filled on the login page — click **Sign In** to immediately access the full reviewer workspace.
 
+Every data route needs a login; only `/health` and `/auth/*` are open.
+
+**Hosted version (Vercel + Render):** set `VITE_API_BASE_URL=/api/v1` in Vercel and redeploy. `vercel.json` then forwards `/api` to the backend, so the login cookie belongs to the site being visited and browsers that block third-party cookies keep the user signed in. On the backend, set your own `TOKEN_SECRET`, `VERIFYAI_ADHAV_PASSWORD` and `VERIFYAI_NAMITH_PASSWORD`: the defaults are public in this repository.
+
 *Google OAuth 2.0 Sign-In is also supported when `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` are configured.*
 
 ---
@@ -332,7 +324,7 @@ AICTE VerifyAI enforces role-based access control. In development and review mod
 
 The repository enforces strict continuous verification across backend test suites, frontend static analysis, and production build bundling:
 
-### 1. Run Backend Automated Test Suite (192 Tests)
+### 1. Run Backend Automated Test Suite (202 Tests)
 ```bash
 python -m pytest backend/tests/ -v
 ```
@@ -356,7 +348,7 @@ npm run build
 
 1. **Data Minimization:** No Aadhaar numbers, personal phone numbers, or applicant banking credentials are required or persisted.
 2. **Cryptographic Checksums:** Every uploaded document is fingerprinted on intake with **SHA-256** to prevent tampering or silent replacement.
-3. **Immutable Audit Trails:** Every status transition, note creation, and scrutiny decision logs an immutable `AuditEvent` capturing actor, timestamp, and rationale.
+3. **Tamper-Evident Audit Trail:** Each `AuditEvent` stores the SHA-256 of itself and of the entry before it. `GET /api/v1/applications/{id}/audit-trail/verify` reports the first entry that was edited, deleted or moved. Limits: the hash has no secret key, so someone who can rewrite the whole database could rebuild the chain, and removing only the newest entries is not noticed.
 4. **Human Agency:** Machine learning and heuristic parsers serve exclusively as decision-support aids. AICTE VerifyAI never issues automated approvals or rejections without human officer sign-off.
 
 ---
@@ -369,7 +361,7 @@ npm run build
 - [x] **Phase 4:** Cherry Blossom Noir dark executive interface and responsive dashboard.
 - [x] **Phase 5:** Dual-dataset architecture separating synthetic test cases from public reference HEIs.
 - [x] **Phase 6:** Scrutiny Dossier Workspace modal with watermarked PDF report downloads.
-- [x] **Phase 7:** Dynamic 24-case Evaluation Centre with interactive 4×4 confusion matrix drill-down.
+- [x] **Phase 7:** Dynamic 24-case Evaluation Centre with interactive confusion matrix drill-down.
 - [ ] **Phase 8 (Planned):** Native Hindi / Marathi bilingual OCR post-processing for regional land revenue certificates.
 - [ ] **Phase 9 (Planned):** Direct integration with AICTE National Approval Portal via REST webhook connectors.
 

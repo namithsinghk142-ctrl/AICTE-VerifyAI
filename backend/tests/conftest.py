@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.database import Base, get_db
 from app.main import create_app
+from app.routes.auth import require_reviewer
 
 # ---------------------------------------------------------------------------
 # Engine & session for tests — uses an in-memory SQLite database so tests
@@ -65,11 +66,14 @@ def client(
     """Provide a TestClient wired to the test database session and temporary storage."""
     monkeypatch.setenv("STORAGE_DIR", str(temp_storage_dir))
     monkeypatch.setenv("MAX_UPLOAD_SIZE_BYTES", "10485760")
+    monkeypatch.setenv("ALLOW_MOCK_GOOGLE_TOKENS", "true")
 
     app = create_app()
 
     # Override the DB dependency to use our isolated session
     app.dependency_overrides[get_db] = lambda: db_session
+    # Feature tests act as a signed-in reviewer; tests/test_login_flow.py tests the real guard
+    app.dependency_overrides[require_reviewer] = lambda: None
 
     with TestClient(app) as tc:
         yield tc
